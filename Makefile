@@ -21,7 +21,7 @@ endif
 # only when pyproject.toml changes.
 VENV_STAMP := $(VENV)/.installed
 
-.PHONY: help venv install test build publish-testpypi tag release-github release-whl \
+.PHONY: help venv install test test-vm build publish-testpypi tag release-github release-whl \
         release-status clean
 
 help:
@@ -29,6 +29,8 @@ help:
 	@echo "  make venv / install - the virtualenv, with desktop-io editable and its dev extra"
 	@echo "                        (PYTHON=... names the interpreter)"
 	@echo "  make test           - the suite; the desktop tests need --desktop, in a VM"
+	@echo "  make test-vm GUEST=qa-win - the suite in a VM, desktop tests included"
+	@echo "                        (GUEST=qa-mac too; ARGS= for pytest)"
 	@echo "  make build          - sdist + wheel into dist/, checked with twine"
 	@echo "  make publish-testpypi - a rehearsal upload to TestPyPI"
 	@echo ""
@@ -49,6 +51,14 @@ install: $(VENV_STAMP)
 
 test: $(VENV_STAMP)
 	$(VENV_PYTHON) -m pytest
+
+# The VMs (tools/vm.py): GUEST= names one in ~/.config/quality-loop/guests.toml
+# (qa-win, qa-mac, the images Keyhac and XeFM test in). The suite runs there
+# with --desktop; ARGS= goes to pytest, e.g. ARGS="tests/test_win_focus.py".
+ARGS :=
+test-vm: $(VENV_STAMP)
+	@test -n "$(GUEST)" || { echo "GUEST= names the VM (qa-win, qa-mac)"; exit 1; }
+	$(VENV_PYTHON) tools/vm.py $(GUEST) $(ARGS)
 
 # --- Packaging ----------------------------------------------------------------
 # build and twine are release tooling, installed on demand. README.md is the
@@ -169,4 +179,4 @@ release-status:
 		2>/dev/null || echo "  PyPI: not published (or no network)"
 
 clean:
-	rm -rf build dist *.egg-info .pytest_cache
+	rm -rf build dist *.egg-info .pytest_cache temp
