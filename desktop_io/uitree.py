@@ -97,7 +97,7 @@ class Unresponsive(Exception):
 
 
 class _KeyEventBudget(threading.local):
-    """At most one time limit spent per key event (issue #171).
+    """At most one time limit spent per key event (issue crftwr/keyhac#171).
 
     A key event's whole handling - deciding the focus, then running a bound
     function or an action's `starting()` - happens inside the keyboard hook,
@@ -315,7 +315,7 @@ class UINode:
     # -- searching -----------------------------------------------------------
     #
     # Every method below reads the live UI, on the calling thread (issue
-    # #173).  These used to dispatch to the event-loop thread, on a rule wider
+    # crftwr/keyhac#173).  These used to dispatch to the event-loop thread, on a rule wider
     # than the reason for it: AX into *our own* process off the main thread
     # crashes, AX into another application does not (platform/base.py).
     # Keyhac's own windows never become nodes - `UI.node` refuses them - so
@@ -843,7 +843,7 @@ def _matching(tree: UINode, role=None, name=None, value=None, identifier=None,
 
     Private, and split out so the MCP `find_elements` tool can search a tree
     it walked itself - keeping the walk's truncation marks, which a no-match
-    reply needs (issue #151) - without a second walk and without the public
+    reply needs (issue crftwr/keyhac#151) - without a second walk and without the public
     stats parameter doc/dev/next-major.md holds back.
     """
     out = []
@@ -922,7 +922,7 @@ def collapsed_tree(node: UINode, run: int = 6, keep: int = 2,
     A run of `run` or more siblings of one role prints its first `keep` whole,
     because those show the shape a selector needs, and then one line with the
     count. A data table is mostly this, and it is what uses up a reply before the
-    controls after it are reached (issue #67).
+    controls after it are reached (issue crftwr/keyhac#67).
 
     All of it comes from one read, so what is shown is one moment of the screen,
     which paging through a tree read again per page could not promise.

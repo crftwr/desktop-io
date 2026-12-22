@@ -292,7 +292,7 @@ _LEVEL_NAMES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 def _trimmed(body: str, level: str | None, tail: int | None) -> str:
     """`body` with low-severity log lines dropped and only the tail kept.
 
-    Issue #71: a run that types its way through a form leaves thousands of
+    Issue crftwr/keyhac#71: a run that types its way through a form leaves thousands of
     keymap DEBUG lines around the two INFO lines that say what happened, and
     the model reading the report pays for all of them.  Filtered at read time
     rather than capture time, so asking again with `level="DEBUG"` can still

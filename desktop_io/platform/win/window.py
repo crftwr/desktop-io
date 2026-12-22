@@ -261,7 +261,7 @@ class WinWindow(Window):
         # snapped (Win+arrow, a drag to the edge) is the same: placed
         # anywhere it stays "arranged", and a title-bar double-click takes
         # it back to its size from before the snap instead of maximizing.
-        # SW_RESTORE ends both (measured on Chrome, issue #157); the
+        # SW_RESTORE ends both (measured on Chrome, issue crftwr/keyhac#157); the
         # pre-snap frame flashes up for a moment before the write lands.
         if user32.IsZoomed(self.hwnd) or (
                 _IsWindowArranged is not None
@@ -293,7 +293,7 @@ class WinWindow(Window):
     # ShowWindow's return value is the window's previous visibility, not
     # success, so each verb reads the state back instead.  ShowWindow on
     # another process's window returns once the window is there: Chrome
-    # read back maximized straight after, in 7 ms (issue #157).
+    # read back maximized straight after, in 7 ms (issue crftwr/keyhac#157).
 
     def _placement(self):
         return (bool(user32.IsIconic(self.hwnd)), bool(user32.IsZoomed(self.hwnd)))
@@ -380,7 +380,7 @@ class WinWindowProvider(WindowProvider):
         # top-level, but a caller may pass a child through fromHWND-style code.
         root = user32.GetAncestor(hwnd, GA_ROOT) or hwnd
         window = WinWindow(root)
-        # Keyhac's own windows do not exist to Keyhac's APIs (issue #173).
+        # Keyhac's own windows do not exist to Keyhac's APIs (issue crftwr/keyhac#173).
         return None if window.pid == os.getpid() else window
 
     def list_windows(self) -> list[WinWindow]:
@@ -399,7 +399,7 @@ class WinWindowProvider(WindowProvider):
         own = os.getpid()
 
         def _callback(hwnd, _lparam):
-            # Our own windows first, and skipped (issue #173): they do not
+            # Our own windows first, and skipped (issue crftwr/keyhac#173): they do not
             # exist to Keyhac's APIs, and reading one's title from a worker
             # would send our own UI thread a message.
             if WinWindow(hwnd).pid == own:

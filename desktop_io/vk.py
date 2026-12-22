@@ -146,7 +146,7 @@ def _mac_tables(layout: str):
         # setting. Named after the code macOS reports, with no correction for
         # the 0x0A/0x32 swap it applies to ISO keyboards, so that this name and
         # BackQuote keep producing the characters their codes map to. Not yet
-        # verified on an ISO keyboard (issue #22).
+        # verified on an ISO keyboard (issue crftwr/keyhac#22).
         "SECTION": v["ISO_SECTION"],
         "ALT": v["LALT"], "LALT": v["LALT"], "RALT": v["RALT"],
         "CTRL": v["LCONTROL"], "LCTRL": v["LCONTROL"], "RCTRL": v["RCONTROL"],

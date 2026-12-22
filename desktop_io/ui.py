@@ -18,7 +18,7 @@ Everything here and on `UINode` reads the live UI on the calling thread - an
 action's worker, normally - and goes straight to the other application.  It
 used to dispatch to the event-loop thread, on a rule wider than its reason:
 only AX into *our own* process is main-thread-only, and Keyhac's own windows
-are now not visible to this API at all (issue #173).  Either way nothing about
+are now not visible to this API at all (issue crftwr/keyhac#173).  Either way nothing about
 threads is visible from an action, which was the point of the first six
 actions written against the function-style API wrapping nearly every line in a
 dispatch call.
@@ -65,7 +65,7 @@ class Locator:
     the act, its postcondition, the dismissal and a read - and as keyword
     arguments those are four places anything fixing it has to find and
     understand. As a value they are one, and its `repr` is a Python literal:
-    storable, diffable, and replaceable without parsing code (discussion #98).
+    storable, diffable, and replaceable without parsing code (discussion crftwr/keyhac#98).
 
     The keywords are `find_elements`' own, so nothing new has to be learned to
     write one, and the walk bounds ride along because a locator that needs a
@@ -89,7 +89,7 @@ class Locator:
             the two the application put the caption in.
         predicate: A callable taking a node - the escape, and the one field
             nothing can patch.
-        max_depth: How deep to walk (#81).
+        max_depth: How deep to walk (crftwr/keyhac#81).
         max_nodes: How many nodes to read before giving up.
     """
 
@@ -236,7 +236,7 @@ class Front(Condition):
     use once an action has *chosen* a window - out of `ui.windows()`, say:
     it is compared by identity, so it is not fooled by another window with
     the same title, and it keeps matching while that window's title changes
-    from page to page (issue #180).
+    from page to page (issue crftwr/keyhac#180).
 
     ```python
     window = pick(ui.windows(app="Safari"))
@@ -509,7 +509,7 @@ class UI:
         land somewhere else never saw it move, and kept being handed the
         destroyed element, or the application that no longer had a window.
         Polling did not help, because polling produces no keystrokes and only a
-        keystroke refreshed it (issue #44).
+        keystroke refreshed it (issue crftwr/keyhac#44).
 
         `keymap.focus` stays what it was, on purpose. Deciding which key table
         applies to a keystroke needs the focus *that keystroke* was aimed at,
@@ -588,7 +588,7 @@ class UI:
             return None
         if isinstance(element, UINode):
             return element
-        # Every node is another application's (issue #173). Reads run on the
+        # Every node is another application's (issue crftwr/keyhac#173). Reads run on the
         # calling thread, and AX into our own process off the main thread
         # crashes - so our own windows are refused here, at the one door
         # every root comes through, rather than routed back to the loop on
@@ -727,14 +727,14 @@ class UI:
         from desktop_io.act import act_on
 
         target = self._target(locator, within, node, timeout)
-        # The precondition #61 asks for: the screen may have moved between
+        # The precondition crftwr/keyhac#61 asks for: the screen may have moved between
         # finding it and acting on it, and a press aimed at what used to be
         # there is the silent wrong thing this API exists to refuse.
         target.reread()
         what = f"clicking {locator or target!r}"
         current = [target]
         # What the target said just before the last press: a control that
-        # read enabled then and disabled now went busy under it (#285).
+        # read enabled then and disabled now went busy under it (crftwr/keyhac#285).
         # Only the change counts - Safari's open panel reads its OK button
         # disabled throughout, so a disabled reading alone proves nothing.
         enabled = [None]
@@ -747,7 +747,7 @@ class UI:
 
         def act():
             enabled[0] = _enabled(current[0].element)
-            # On this thread (issue #173): the ladder reads geometry,
+            # On this thread (issue crftwr/keyhac#173): the ladder reads geometry,
             # hit-tests and injects a click, and none of that needs the loop
             # - injection is thread-safe on both OSes, and the hit test never
             # asks one of Keyhac's own windows anything.
@@ -780,7 +780,7 @@ class UI:
             node: A window node to bring forward instead - the one an action
                 chose out of `windows()`. Matched by identity, so neither a
                 same-titled twin nor a title that has since changed confuses
-                it (issue #180).
+                it (issue crftwr/keyhac#180).
 
         Returns:
             The front window's node.  The wait is what makes that the window
@@ -1042,7 +1042,7 @@ class UI:
     def _still_there(self, locator, within, node, what: str, attempts: int):
         """The target to act on again, found afresh - or StaleElement.
 
-        Run between attempts, never before the first (issue #206). A locator
+        Run between attempts, never before the first (issue crftwr/keyhac#206). A locator
         is resolved again in the same scope, once and without waiting, and
         what it finds *now* is what the next attempt acts on: the old
         reference is not trusted, because an element a modal has made inert
@@ -1056,7 +1056,7 @@ class UI:
         retrying has already gone out, so whatever replaced the target is
         in front of the next one.
 
-        **Finding a different element is not finding it** (issue #285). The
+        **Finding a different element is not finding it** (issue crftwr/keyhac#285). The
         locator says what to look for, not which one: every step of a wizard
         has a "Next", and the next step's can be on the screen before
         anything `until` would recognise. Pressing it is a step skipped and
@@ -1163,12 +1163,12 @@ class UI:
         for two different rates is what made this pair unreadable when it was
         `interval` and `retry_every`.
 
-        **`recheck` is the target's own precondition** (issue #206): called
+        **`recheck` is the target's own precondition** (issue crftwr/keyhac#206): called
         with the number of attempts already made, before every attempt but
         the first, and expected to raise `StaleElement` when what the verb
         is acting on has gone. It raises rather than waits, which is what
         keeps "the target went away" apart from "the act did not take". The
-        raise is not the verdict, though (issue #285): a control the act
+        raise is not the verdict, though (issue crftwr/keyhac#285): a control the act
         itself removed is gone too, so the loop watches the postcondition for
         the rest of the timeout, pressing nothing, before passing it on.
 
@@ -1201,7 +1201,7 @@ class UI:
             if attempts:
                 # The last act may have landed after the watch ended - a
                 # transition slower than retry_interval - and acting again
-                # then is the double-act the watch exists to avoid (#285).
+                # then is the double-act the watch exists to avoid (crftwr/keyhac#285).
                 try:
                     return wait_for(holds, timeout=0.0, message=str(until))
                 except WaitTimeout:
@@ -1225,7 +1225,7 @@ class UI:
             attempts += 1
             # The ladder's own account of the attempt (an `Acted`, from
             # click): kept for the failure, which otherwise says "did not
-            # take" whether or not anything could take (#285).
+            # take" whether or not anything could take (crftwr/keyhac#285).
             blocked = getattr(outcome, "blocked", None)
             if blocked is not None:
                 blocks.append((bool(outcome), blocked))
@@ -1317,7 +1317,7 @@ class UI:
         but a *press* only starts working about two seconds later. Waiting
         here would put that stall in front of every action, to buy what a
         verified retry gets for nothing - act, check the postcondition, act
-        again (discussion #98). Reading, which is what an action does first,
+        again (discussion crftwr/keyhac#98). Reading, which is what an action does first,
         needs no wait at all.
 
         **Handing it back is not free on Electron.** Measured 2026-09-13: VS
@@ -1397,7 +1397,7 @@ class UI:
         a platform with no such switch.
 
         Internal, and deliberately not part of the action API: it exists so a
-        window with no document in it can be described accurately (issue #56),
+        window with no document in it can be described accurately (issue crftwr/keyhac#56),
         and an action that branched on it instead of acting and checking the
         postcondition would be reading a flag where it should be reading the
         screen.

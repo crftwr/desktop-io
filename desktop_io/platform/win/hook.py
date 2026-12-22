@@ -637,7 +637,7 @@ class WinInputHook(InputHook):
         and the ups go to the other desktop. Back on ours, every key is then
         read as a chord with a modifier nobody is pressing, so the bindings
         look dead, and every emitted key restores that modifier in the OS
-        too: issues #154 and #158. A reload cured it only because a reload
+        too: issues crftwr/keyhac#154 and crftwr/keyhac#158. A reload cured it only because a reload
         resets the engine's modifier state.
 
         The engine is told on the way *out*, not the way back. Nothing reaches

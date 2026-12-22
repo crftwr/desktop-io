@@ -3,7 +3,7 @@
 The macOS half of the portable Window / WindowProvider pair (see
 desktop_io/platform/base.py).  Windows are AX elements, and every one this
 provider hands out belongs to another application: Keyhac's own windows do
-not exist here (issue #173).  That is what makes the whole provider usable
+not exist here (issue crftwr/keyhac#173).  That is what makes the whole provider usable
 from any thread - AX into our *own* process off the main thread crashes with
 SIGTRAP, AX into another application does not.
 
@@ -124,7 +124,7 @@ def _find_menu_item(menu, identifier, depth):
 class _Patient(UIElement):
     """The element as the Window API reads it: a timeout is "no value".
 
-    Since issue #175 an AX timeout raises `Unresponsive` from the element
+    Since issue crftwr/keyhac#175 an AX timeout raises `Unresponsive` from the element
     API, so a walk ends at the first one. The Window API keeps its own
     contract, the one Windows' Win32 window operations have always had: an
     answer of None or False, never an exception - and its own code depends
@@ -485,7 +485,7 @@ class MacWindowProvider(WindowProvider):
         `MacFocusProvider.get_focus` builds a `Focus` from, rather than asking
         `NSWorkspace.frontmostApplication()` a third time: this was once seen
         naming VS Code while the operator was working in another application
-        and `ui.focused()` named that other application's field (issue #45).
+        and `ui.focused()` named that other application's field (issue crftwr/keyhac#45).
         The two sources have not been caught disagreeing since, but one of
         them cannot disagree with itself.
         """
@@ -524,7 +524,7 @@ class MacWindowProvider(WindowProvider):
                 NSWorkspace.sharedWorkspace().runningApplications(),
                 UIElement.get_onscreen_window_pids):
             if pid == os.getpid():
-                # Our own windows do not exist here (issue #173) - skipped
+                # Our own windows do not exist here (issue crftwr/keyhac#173) - skipped
                 # before anything is asked, since asking would be AX into
                 # our own process.
                 continue

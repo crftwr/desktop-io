@@ -534,7 +534,7 @@ def _is_checked(element) -> bool:
         if value is None or value == "":
             # Windows reports the toggle state as an attribute, not a value -
             # and a Chromium checkbox implements Value as well, always "", so
-            # an empty value is no answer either (PR #188).
+            # an empty value is no answer either (PR crftwr/keyhac#188).
             getter = getattr(element, "get_attribute_value", None)
             value = getter("ToggleState") if getter else None
         if isinstance(value, str):

@@ -1,6 +1,6 @@
 """Platform abstraction interfaces.
 
-keyhac.core depends only on this module; the OS implementations live in
+The rest of the library depends only on this module; the OS implementations live in
 desktop_io.platform.mac (PyObjC) and desktop_io.platform.win (ctypes).
 """
 
@@ -73,11 +73,11 @@ class Focus:
             **May be None**, so check before using it:
 
             - while one of Keyhac's own windows is in front. Keyhac's own
-              windows do not exist to its API (issue #173), and the rest of
+              windows do not exist to its API (issue crftwr/keyhac#173), and the rest of
               the Focus is still filled in for key tables to match on;
             - on Windows, when UI Automation could not say - unavailable, or
               a call into an application that stopped answering timed out
-              (issue #171);
+              (issue crftwr/keyhac#171);
             - on macOS, only when not even the front application could be
               named. An unreadable control falls back to its window, then to
               the application element, so this is otherwise never None -
@@ -242,7 +242,7 @@ class InputHook(ABC):
         to codes, not codes to glyphs. Anything that has to reconstruct typed
         text from hook events - the candidate window's filter field, which is
         fed through the hook because its window has no keyboard focus - has to
-        ask the OS instead. See ``keyhac.ui.keyroute``.
+        ask the OS instead, as Keyhac's chooser does.
 
         `mod` is Keyhac's modifier mask. Only the modifiers that change the
         produced glyph are honoured (Shift, and Alt/Option/AltGr, which
@@ -273,7 +273,7 @@ class FocusProvider(ABC):
         inside the keyboard hook and its answer is deliberately frozen with the
         key being dispatched -- the whole point is to decide which key table
         applies to *that* keystroke.  This one is asked by an action, minutes
-        later, when what it needs is the truth right now (issue #44).
+        later, when what it needs is the truth right now (issue crftwr/keyhac#44).
 
         The default builds the whole Focus and takes its element, which is
         correct everywhere.  A platform overrides it to skip the part it does
@@ -354,7 +354,7 @@ CLIPBOARD_KINDS = ("files", "image", "rich", "text")
 
 @dataclass(frozen=True)
 class ProcessMemory:
-    """What the OS says this process uses, for keyhac.core.memory_report.
+    """What the OS says this process uses, for an application's memory report.
 
     Attributes:
         used: Bytes, in the measure that tracks accumulation on this OS: the
@@ -559,7 +559,7 @@ class Window(ABC):
 
     Note:
         Usable from any thread, because no Window is ever one of Keyhac's
-        own (issue #173): the lookups skip our process before asking it
+        own (issue crftwr/keyhac#173): the lookups skip our process before asking it
         anything.  That is the whole of the rule.  On macOS these are
         Accessibility calls, and AX into our own process off the main thread
         crashes with SIGTRAP - but AX into another application is safe from a
@@ -792,7 +792,7 @@ class WindowProvider(ABC):
     """Window discovery and screen geometry.
 
     Everything here is usable from any thread, and none of it ever returns
-    one of Keyhac's own windows (issue #173) - the two facts are one: the
+    one of Keyhac's own windows (issue crftwr/keyhac#173) - the two facts are one: the
     lookups skip our own process before asking it anything, which is what
     keeps them off the paths that only our own UI thread could serve (AX
     into our own process on macOS, WM_GETTEXT to our own windows on

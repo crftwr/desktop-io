@@ -176,7 +176,7 @@ class ThreadedAction:
 
     @property
     def ui(self):
-        """The action-facing UI API (`keymap.ui`) - see doc/action-api.md.
+        """The action-facing UI API (`keymap.ui`) - see Keyhac's https://github.com/crftwr/keyhac/blob/main/doc/action-api.md.
 
         An action's most-used object, so it is one attribute away rather than
         two lines of lookup at the top of every run().
@@ -272,7 +272,7 @@ class ThreadedAction:
         `list_actions` look up. They used to disagree: a key press filed its
         run under `repr(self)` and the MCP tool under `module.Class`, so a run
         the operator had just triggered read back as "not run yet" and the
-        previous MCP result was returned in its place, unchanged (issue #42).
+        previous MCP result was returned in its place, unchanged (issue crftwr/keyhac#42).
         Nothing was wrong with the key, the hook or the permissions, which is
         what made it expensive to chase.
 
@@ -390,7 +390,7 @@ class InputText:
     def __call__(self):
         runtime = Runtime.get_instance()
         # Through the input context so held modifiers are released around the
-        # text and restored after (issue #2: with the triggering modifier still
+        # text and restored after (issue crftwr/keyhac#2: with the triggering modifier still
         # physically down, the injected events became system shortcuts).
         with runtime.get_input_context() as ctx:
             ctx.send_text(self.text)

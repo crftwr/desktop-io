@@ -1,6 +1,6 @@
 """Acting on an element, portably - the ladder every caller shares.
 
-Split out of `keyhac.core.sources` when the chooser and the action API turned
+Split out of Keyhac's chooser sources when the chooser and the action API turned
 out to want the same thing: **an accessibility press is accepted by
 applications that then do nothing with it**, so "press it" is not one call, it
 is an order of attempts ending in one that cannot be inert.
@@ -305,7 +305,7 @@ def _is_at(element, point):
     if at_point is None:
         return None
     # One of Keyhac's own windows over the point covers it, and is not asked
-    # anything: our windows do not exist to the element API (issue #173), and
+    # anything: our windows do not exist to the element API (issue crftwr/keyhac#173), and
     # asking would be AX into our own process from whatever thread this is.
     ours = getattr(type(element), "own_window_at_point", None)
     if ours is not None:

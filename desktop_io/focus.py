@@ -153,7 +153,7 @@ class FocusCondition:
 # Transliteration used when building focus path strings, so that fnmatch
 # special characters in titles cannot break patterns (from keyhac-mac).
 #: How long a focus path an accessibility timeout cut short is reused before
-#: the application is asked again, in seconds (issue #175).
+#: the application is asked again, in seconds (issue crftwr/keyhac#175).
 #:
 #: Asking again on every key event got the full path back on the first key
 #: after the application answered, but paid a timeout on every key down *and*

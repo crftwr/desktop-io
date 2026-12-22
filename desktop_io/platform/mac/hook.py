@@ -188,7 +188,7 @@ class MacInputHook(InputHook):
     # How long an injected button stays down before its up is posted. With
     # none, Safari sometimes takes the up before the down - the page sees
     # mouseup then mousedown, and no click - while the send reports success
-    # (issue #226: 7 Submit presses lost in 100 with no dwell, 0 in 160 with
+    # (issue crftwr/keyhac#226: 7 Submit presses lost in 100 with no dwell, 0 in 160 with
     # 20 ms). A hardware click holds the button for tens of milliseconds, so
     # nothing reads this as anything but an ordinary click.
     CLICK_DWELL = 0.02
@@ -426,7 +426,7 @@ class MacInputHook(InputHook):
                     # changes no flag this engine tracks, so passing it
                     # through untouched is the whole handling. macOS does
                     # emit these - the screenshot UI posts one with vk=0
-                    # (issue #30) - and warning about them was only noise.
+                    # (issue crftwr/keyhac#30) - and warning about them was only noise.
                     break
                 down = bool(Quartz.CGEventGetFlags(event) & changed_flags)
             else:

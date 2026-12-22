@@ -1,4 +1,4 @@
-"""Marks on one API: Preview and deprecated (#278).
+"""Marks on one API: Preview and deprecated (crftwr/keyhac#278).
 
 Additive-only freezes an API the day it ships, and these two loosen that for one
 API at a time rather than for the whole surface:
