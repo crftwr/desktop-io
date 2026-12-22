@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "desktop-io"
+description = "Read and drive the desktop from Python, on macOS and Windows"
+readme = "README.md"
+# The same floor as Keyhac, the first application built on it.
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "craftware" }]
+keywords = ["desktop", "automation", "ui-automation", "accessibility",
+            "keyboard", "hook", "macos", "windows"]
+# version -> single-sourced from desktop_io/__init__.py's __version__.
+dynamic = ["version"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    # 13.1: a Python CGEventTap callback no longer leaks every event it
+    # returns (ronaldoussoren/pyobjc#695) - each keystroke passed through.
+    # On Windows the library needs nothing but ctypes.
+    'pyobjc-framework-Cocoa>=13.1; sys_platform == "darwin"',
+    'pyobjc-framework-Quartz>=13.1; sys_platform == "darwin"',
+    'pyobjc-framework-ApplicationServices>=13.1; sys_platform == "darwin"',
+]
+
+[project.optional-dependencies]
+# quality-loop's pytest plugin gives the `desktop` mark (skipped unless
+# --desktop, which is for a VM) and host_only (skipped in a guest).
+dev = ["pytest>=8", "quality-loop>=0.5.0"]
+
+[project.urls]
+Repository = "https://github.com/crftwr/desktop-io"
+Issues = "https://github.com/crftwr/desktop-io/issues"
+
+[tool.setuptools]
+packages = [
+    "desktop_io",
+    "desktop_io.platform",
+    "desktop_io.platform.mac",
+    "desktop_io.platform.win",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "desktop_io.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "quality_loop.pytest_plugin"]
+markers = [
+    "slow: drives a real third-party app (launches it, waits on its UI); run with -m 'not slow' to skip",
+]
