@@ -1,6 +1,6 @@
 """Where a popup goes: the caret, the focused control, or the window.
 
-The chooser has centred on the focused window's frame since issue #4, which
+The chooser has centred on the focused window's frame since issue crftwr/keyhac#4, which
 is right when the *window* is what you are acting on and wrong when a place
 in it is - completing a word at the caret, acting on the control you just
 tabbed to. The eye is already somewhere; the window arrives somewhere else.
@@ -203,7 +203,7 @@ def _clear_the_field(caret, element_rect, scale: float = 1.0):
 def popup_anchor(element, window_rect=None):
     """What to place a popup against, and what it turned out to be.
 
-    The chain issue #118 presumed: the caret, then the focused control, then
+    The chain issue crftwr/keyhac#118 presumed: the caret, then the focused control, then
     the window. Each falls through when it cannot be read *or cannot be
     believed*, which is the same thing from the caller's side.
 

@@ -29,7 +29,7 @@ items in classic applications and **every** in-page focus move in Chromium,
 Electron, WPF and WinUI, where there is one HWND and no focusable children at
 all.  So the probe also reads ``GetFocusedElement`` on every key event and
 compares it with the previous one, which is what macOS has always done with
-``AXFocusedUIElement`` and ``CFEqual`` (issue #150).
+``AXFocusedUIElement`` and ``CFEqual`` (issue crftwr/keyhac#150).
 
 What that costs (measured 2026-09-13, ``tools/win_probe_cost_pass.py``,
 Windows 11 Home 10.0.26200, warm medians over 200 samples each):
@@ -44,8 +44,8 @@ a foreground app pumping slowly  210 ms per read (50 ms per message)
 a foreground app not pumping     250 ms, then cut short (below)
 ===============================  ==========================================
 
-Issue #145 measured the same read and refused it, and the deciding row was
-the last one: then, a hung foreground window never returned.  Since #171
+Issue crftwr/keyhac#145 measured the same read and refused it, and the deciding row was
+the last one: then, a hung foreground window never returned.  Since crftwr/keyhac#171
 every UIA call is capped at ``UIA_TRANSACTION_TIMEOUT_MS`` (250 ms, under
 the hook's 300 ms), and a read the cap cuts short has ``get_focus`` settle
 for the window-level path and reuse it for ``CUT_SHORT_FOCUS_RETRY`` without
@@ -54,7 +54,7 @@ is left is the median, which is a few milliseconds per key event, and an
 application slow but under the cap, which costs every key event what it
 costs itself: accepted, as on macOS, as that application's misbehaviour.
 
-Why not pushed instead (issue #150, both OSes measured).  A focus event says
+Why not pushed instead (issue crftwr/keyhac#150, both OSes measured).  A focus event says
 only *when* to re-read, never that a re-read can be skipped: on macOS the
 notification trails the focus by 10-50 ms, and on Windows a key can overtake
 ``EVENT_OBJECT_FOCUS`` too.  Polling asks the application where its focus is
@@ -193,7 +193,7 @@ class WinFocusProvider(FocusProvider):
 
         get_focus() answers with the Focus frozen at the last key event, which
         is right for key dispatch and wrong for an action asking minutes later
-        (issue #44). This is the read get_focus() starts with and nothing else
+        (issue crftwr/keyhac#44). This is the read get_focus() starts with and nothing else
         - one cross-process call, 1.6-3.5 ms warm, without the ~33 ms path
         walk an action does not need.
         """
@@ -229,7 +229,7 @@ class WinFocusProvider(FocusProvider):
         probe = (int(foreground), int(focus_hwnd), title)
 
         # A path a timeout cut short is reused for CUT_SHORT_FOCUS_RETRY while
-        # the same window is in front (issue #175, as on macOS). Checked
+        # the same window is in front (issue crftwr/keyhac#175, as on macOS). Checked
         # before the focused-element read below, because that read is served
         # by the application that just timed out, and would pay the timeout
         # again on every key down and up while it stayed hung.
@@ -241,7 +241,7 @@ class WinFocusProvider(FocusProvider):
 
         # The focused element, read on every key event so that focus moving
         # *inside* one window - where none of the three handles above change
-        # - re-evaluates focus_path_pattern (issue #150; the numbers and the
+        # - re-evaluates focus_path_pattern (issue crftwr/keyhac#150; the numbers and the
         # case for paying them are in this file's docstring). Keyhac's own
         # windows keep the old rule - re-read only when the cheap tier
         # changes - so typing into the console does not have the hook ask
@@ -263,7 +263,7 @@ class WinFocusProvider(FocusProvider):
         self._element = element
         if own:
             # Matched on as usual, but no element handed out: Keyhac's own
-            # windows do not exist to the element API (issue #173).
+            # windows do not exist to the element API (issue crftwr/keyhac#173).
             element = None
 
         focus = Focus(
@@ -349,7 +349,7 @@ class WinFocusProvider(FocusProvider):
                 chain.append((control_type, elm.get_attribute_value("Name")))
                 elm = elm.parent()
         except Unresponsive:
-            # Issue #171: GetFocusedElement answered and the application
+            # Issue crftwr/keyhac#171: GetFocusedElement answered and the application
             # stopped answering after it. The exception has already ended the
             # walk at the first time limit; report the window level - a
             # half-read chain would be a path that matches nothing.

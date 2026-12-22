@@ -2,7 +2,7 @@
 
 `launch="XeFM"` has to find a Microsoft Store application, whose install path
 is impractical to write, and has to prefer it over a same-named command on
-PATH (issue #319).  The shell's virtual Applications folder (`shell:AppsFolder`)
+PATH (issue crftwr/keyhac#319).  The shell's virtual Applications folder (`shell:AppsFolder`)
 lists what the Start menu lists, packaged and desktop alike, and each entry's
 parsing name is what `shell:AppsFolder\\<name>` launches.  No API goes from a
 display name to an entry, so the folder has to be enumerated.

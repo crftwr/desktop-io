@@ -14,18 +14,18 @@ from desktop_io.uitree import (
     Unresponsive, _first_name, _refuse_if_budget_spent, _spend_budget)
 
 #: Ceiling on one accessibility call into another application, in seconds -
-#: the same 250 ms as Windows' UIA calls (#172), for the same reason.
+#: the same 250 ms as Windows' UIA calls (crftwr/keyhac#172), for the same reason.
 #:
 #: Set on the system-wide element, it is the default for *every* AX element
-#: in the process (measured, issue #175: a fresh, never-capped application
+#: in the process (measured, issue crftwr/keyhac#175: a fresh, never-capped application
 #: element read a blocked app in 105 ms with 0.1 s set there, 1,523 ms with
 #: nothing set - the OS default is ~1.5 s). An element's own setting overrides
 #: it, as the menu walk's MENU_TIMEOUT does.
 #:
-#: Sized against two measurements. Healthy reads take 3-31 ms (#45), and an
+#: Sized against two measurements. Healthy reads take 3-31 ms (crftwr/keyhac#45), and an
 #: application animating back from the Dock fails 0.1 s reads for 200-400 ms
 #: (design-notes), which is what made 100 ms too tight once a timeout raises.
-#: And the event tap is disabled after a callback stalls 1.0-1.5 s (#175), so
+#: And the event tap is disabled after a callback stalls 1.0-1.5 s (crftwr/keyhac#175), so
 #: with a key event paying at most one timeout (_ax), 250 ms leaves room.
 AX_MESSAGING_TIMEOUT = 0.25
 
@@ -36,7 +36,7 @@ kAXErrorCannotComplete = -25204
 def _ax(call, *args):
     """Make one AX call, raising `Unresponsive` when the timeout cut it short.
 
-    Every AX call in the element API goes through here (issue #175). A call
+    Every AX call in the element API goes through here (issue crftwr/keyhac#175). A call
     answering kAXErrorCannotComplete ends the read it interrupts - a walk or
     a text read pays the timeout once, not once per element it had left -
     and inside a key event it spends the event's budget, so every later call
@@ -129,7 +129,7 @@ def app_name_of(pid) -> str | None:
     not one (a helper, or one already gone) has no name a configuration could
     have been written against, and an unnamed focus matches no `app=` table,
     which is the safe outcome.  Borrowing the frontmost application's name for
-    it would put back exactly the divergence issue #45 is about.
+    it would put back exactly the divergence issue crftwr/keyhac#45 is about.
     """
     if pid is None:
         return None
@@ -156,7 +156,7 @@ def focused_application(system_wide=None, timeout=None) -> tuple:
     It is reached inside Keyhac too, just for the other reason: the read is
     served by the front application, so a front application busy for longer
     than the messaging timeout answers kAXErrorCannotComplete after the full
-    wait - which raises `Unresponsive` (issue #175), caught here: the
+    wait - which raises `Unresponsive` (issue crftwr/keyhac#175), caught here: the
     fallback asks NSWorkspace, which asks no application.  In a key event
     that timeout is the event's one, so the caller's next AX read raises at
     once and `get_focus` settles for the application.
@@ -169,7 +169,7 @@ def focused_application(system_wide=None, timeout=None) -> tuple:
     `focus.element` belonged to another.  That is not only a reporting
     problem: `app_name` is what `define_keytable(app=...)` matches on, and the
     actions in the table it selects then act on `focus.element`.  One answer
-    to both halves is the point of this function (issue #45).
+    to both halves is the point of this function (issue crftwr/keyhac#45).
 
     Args:
         system_wide: The system-wide element to ask first.  MacFocusProvider
@@ -179,7 +179,7 @@ def focused_application(system_wide=None, timeout=None) -> tuple:
         timeout: Messaging timeout to put on the *returned* element, in
             seconds, overriding the process-wide default.  Usually not
             needed: a timeout set on the system-wide element is the default
-            for every AX element in the process (measured, issue #175), so
+            for every AX element in the process (measured, issue crftwr/keyhac#175), so
             the element handed back is already bounded by
             AX_MESSAGING_TIMEOUT.
 
@@ -213,7 +213,7 @@ def focused_application(system_wide=None, timeout=None) -> tuple:
 def own_app_in_front() -> bool:
     """Whether Keyhac itself is the front application - asked without AX.
 
-    Keyhac's own windows do not exist to Keyhac's APIs (issue #173), and the
+    Keyhac's own windows do not exist to Keyhac's APIs (issue crftwr/keyhac#173), and the
     reads that find "the focused thing" are served by the front application:
     with Keyhac in front they would be AX into our own process, which
     crashes off the main thread - and the APIs run on whichever thread calls
@@ -243,7 +243,7 @@ def focused_element(system_wide=None) -> "UIElement | None":
         The focused element, or None when nothing has the focus and when the
         answer cannot be got.  Not knowing is None rather than a guess - the
         choice `MacFocusProvider.get_focused_element` documents, and issue
-        #44's lesson about handing back something that merely resembles it.
+        crftwr/keyhac#44's lesson about handing back something that merely resembles it.
     """
     if own_app_in_front():
         return None
@@ -282,7 +282,7 @@ def _from_ax(value):
         return None
     # AX collections arrive as NSArray/NSDictionary proxies, which are NOT
     # list/dict instances - matching only the Python types silently turned
-    # e.g. AXWindows into its str() description (issue #6).
+    # e.g. AXWindows into its str() description (issue crftwr/keyhac#6).
     if isinstance(value, (list, tuple, NSArray)):
         return [_from_ax(v) for v in value]
     if isinstance(value, (dict, NSDictionary)):
@@ -740,7 +740,7 @@ class UIElement:
 
     def parent(self) -> "UIElement | None":
         """The AX parent element (the same shape the Windows UIElement's
-        control-view parent() walk gives - doc/configuration.md)."""
+        control-view parent() walk gives)."""
         parent = self.get_attribute_value("AXParent")
         return parent if isinstance(parent, UIElement) else None
 
@@ -756,7 +756,7 @@ class UIElement:
     def same_element(self, other) -> bool | None:
         """Whether `other` is this same element - by CFEqual, which survives
         the element's title changing and tells two same-titled windows apart
-        (issue #180). A local comparison: the application is asked nothing.
+        (issue crftwr/keyhac#180). A local comparison: the application is asked nothing.
 
         Use this, not `==`. Two reads of one element are two Python objects,
         so `==` - plain object identity - answers False for the same element;
@@ -798,7 +798,7 @@ class UIElement:
         What desktop_io.uitree reads for every node of a walk, so UINode's
         parent carries AXParent's meaning. Measured 2026-11-07: AXParent in
         the batch costs ~0.003 ms a node, against ~0.03-0.06 ms as a read of
-        its own (discussion #92).
+        its own (discussion crftwr/keyhac#92).
         """
         got = self._read_batch(_DESCRIBE_ATTRS + ["AXParent"])
         parent = got.get("AXParent")
@@ -1052,7 +1052,7 @@ class UIElement:
         """
         # Answered by whichever application owns the point - so with one of
         # Keyhac's own windows there (a balloon, the chooser) it would be AX
-        # into our own process (issue #173). Asked of the window server first.
+        # into our own process (issue crftwr/keyhac#173). Asked of the window server first.
         if UIElement.own_window_at_point(x, y):
             return None
         err, element = _ax(AS.AXUIElementCopyElementAtPosition, 
@@ -1067,7 +1067,7 @@ class UIElement:
         answer, asking no application anything, so it is safe from any
         thread. A click's hit test asks this before anything else: a point
         under one of our windows is covered, and our windows do not exist to
-        the element API (issue #173).
+        the element API (issue crftwr/keyhac#173).
         """
         infos = Quartz.CGWindowListCopyWindowInfo(
             Quartz.kCGWindowListOptionOnScreenOnly

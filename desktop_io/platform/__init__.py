@@ -33,7 +33,7 @@ def worker_thread_context():
 
 
 def native_sampler():
-    """What records this process's native stacks, for keyhac.core.profiler:
+    """What records this process's native stacks, for an application's profiler (Keyhac's):
     ``sampler(stop_event, limit_seconds, path)`` returning what went wrong or
     None. None if this OS has nothing built in that can."""
     if sys.platform == "darwin":
@@ -56,7 +56,7 @@ def process_memory():
 
 def native_memory_report():
     """What writes the OS's own breakdown of this process's memory, for
-    keyhac.core.memory_report: ``report(path)`` returning what went wrong or
+    an application's memory report (Keyhac's): ``report(path)`` returning what went wrong or
     None. None if this OS has nothing built in that can."""
     if sys.platform == "darwin":
         from desktop_io.platform.mac.diagnostics import write_footprint

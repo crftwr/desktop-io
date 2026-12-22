@@ -23,7 +23,7 @@ logger = log.getLogger("MacFocus")
 # A hung app must not stall key dispatch. Set on the system-wide element
 # below, AX_MESSAGING_TIMEOUT is the default for every AX element in the
 # process - not only the reads made through that element (measured, issue
-# #175) - and a read it cuts short raises Unresponsive, which get_focus
+# crftwr/keyhac#175) - and a read it cuts short raises Unresponsive, which get_focus
 # catches at the first one.
 
 
@@ -79,7 +79,7 @@ class MacFocusProvider(FocusProvider):
         No `AXFocusedWindow` fallback and no app element, unlike get_focus():
         those exist so a key table can still match on *something* when the
         focused control cannot be read, and handing an action the application
-        element as if it were the focus is how issue #44 read on screen. Here,
+        element as if it were the focus is how issue crftwr/keyhac#44 read on screen. Here,
         not knowing is an answer worth giving.
 
         The resolution itself lives in `uielement.focused_element()`, shared
@@ -103,7 +103,7 @@ class MacFocusProvider(FocusProvider):
         answered by the **focused application's** main thread, inside the event
         tap callback. A front application busy for 100 ms made Keyhac busy for
         100 ms, which is what `hook.py`'s `kCGEventTapDisabledByTimeout`
-        handling exists to recover from (issue #144).
+        handling exists to recover from (issue crftwr/keyhac#144).
 
         The probe is four reads and it is what Windows has had since it was
         written (`win/focus.py`): answer out of the last result while the cheap
@@ -112,7 +112,7 @@ class MacFocusProvider(FocusProvider):
         **Why these three components.** The pid catches an application switch.
         The focused element catches focus moving *inside* one application -
         the thing `GUITHREADINFO.hwndFocus` cannot see, which is why Windows
-        now reads its focused element on every key event as well (#150). The
+        now reads its focused element on every key event as well (crftwr/keyhac#150). The
         window title catches a document or tab change under a focus that never
         moved, which `title=` matches on.
 
@@ -128,7 +128,7 @@ class MacFocusProvider(FocusProvider):
         Windows has shipped with for as long as it has had a probe.
         """
         # A Focus a timeout cut short is reused for CUT_SHORT_FOCUS_RETRY while
-        # the same application is in front (issue #175). Checked before any
+        # the same application is in front (issue crftwr/keyhac#175). Checked before any
         # AX read, because the first of them - AXFocusedApplication, through
         # the system-wide element - is served by the front application too,
         # and would pay the timeout again on every key event; NSWorkspace
@@ -170,7 +170,7 @@ class MacFocusProvider(FocusProvider):
 
             path, window_title = self._build_path(element)
         except Unresponsive:
-            # The application stopped answering (issue #175): stop at the
+            # The application stopped answering (issue crftwr/keyhac#175): stop at the
             # first timeout and match on the application alone. The reads
             # used to carry on - six on a rebuild, 610 ms measured, and three
             # on every later key event - and ended in a path of '/()', which
@@ -192,7 +192,7 @@ class MacFocusProvider(FocusProvider):
         # where native is an HWND wrapper and element is a UIA element.
         ui_element = UIElement(element)
         # Keyhac in front keeps everything key dispatch matches on - the
-        # name, the title, the path - but hands out no element (issue #173):
+        # name, the title, the path - but hands out no element (issue crftwr/keyhac#173):
         # our own windows do not exist to the element API, and an action
         # reading this one from its worker would be AX into our own process.
         if pid == os.getpid():

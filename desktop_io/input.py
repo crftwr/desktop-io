@@ -323,7 +323,7 @@ class InputContext:
 
         A chooser that has no OS keyboard focus would never see an injected
         key - the OS delivers it to the application underneath, which is
-        exactly where it must not land (issue #155).  So non-modifier keys
+        exactly where it must not land (issue crftwr/keyhac#155).  So non-modifier keys
         and text go to the grab instead, each key with the modifiers in force
         at that point of the batch, which is the combination the OS would
         have seen.  Key ups are dropped: the grab acts on downs.

@@ -319,7 +319,7 @@ class Runtime:
         For the few platform calls that cannot run anywhere else - the macOS
         work area (NSScreen) and input source (TIS, also behind
         `char_for_key`). Everything else in the
-        API runs on its caller's thread (issue #173), so with these an
+        API runs on its caller's thread (issue crftwr/keyhac#173), so with these an
         action never has to know which thread it is on. The clipboard does
         the same through `main_thread_only`.
         """
@@ -338,7 +338,7 @@ class Runtime:
 
     @property
     def ui(self):
-        """The action-facing UI API - see doc/action-api.md.
+        """The action-facing UI API - see Keyhac's https://github.com/crftwr/keyhac/blob/main/doc/action-api.md.
 
         Reading and driving another application's elements: finding windows,
         searching trees, waiting for the screen to change, filling fields.

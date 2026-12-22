@@ -41,8 +41,8 @@ MAX_CHILDREN = 2000
 
 #: Shortest length a Value cut by the MSAA proxy can have: an EDIT's arrives
 #: cut to 4,096 characters and a RichEdit's to 4,095 (one kept for the
-#: terminator - measured on PR #170). A Value at least this long is the cue to
-#: ask the window itself (issue #169); an uncut one this long costs one send
+#: terminator - measured on PR crftwr/keyhac#170). A Value at least this long is the cue to
+#: ask the window itself (issue crftwr/keyhac#169); an uncut one this long costs one send
 #: and comes back the same.
 MSAA_VALUE_CUT = 4095
 
@@ -161,7 +161,7 @@ if sys.platform == "win32":
 
     CLSID_CUIAutomation = "{ff48dba4-60ef-4201-aa87-54103eef594e}"
     IID_IUIAutomation = "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}"
-    # Windows 8+: the same client, with the call timeouts (issue #171).
+    # Windows 8+: the same client, with the call timeouts (issue crftwr/keyhac#171).
     CLSID_CUIAutomation8 = "{e22ad333-b25f-460c-83d0-0581107395c9}"
     IID_IUIAutomation2 = "{34723aff-0c9d-49d0-9896-7ab52df8cd8a}"
     # What a call answers when a timeout below cut it.
@@ -332,7 +332,7 @@ def _com_call(ptr, index, restype, argtypes, *args):
     """Invoke vtable slot `index` on the COM interface pointer `ptr`.
 
     A call UIA_TRANSACTION/CONNECTION_TIMEOUT_MS cut short raises
-    `Unresponsive` (issue #171): it ends the read it interrupts, so a walk or
+    `Unresponsive` (issue crftwr/keyhac#171): it ends the read it interrupts, so a walk or
     a text read into a hung application pays the limit once rather than once
     per element it had left. Inside a key event, the first one also spends
     that event's budget, and every call after it raises without asking.
@@ -518,7 +518,7 @@ class _RECT(ctypes.Structure):
 _automation = None
 _automation_failed = False
 
-#: Ceilings on one UI Automation call into a provider (issue #171), set on the
+#: Ceilings on one UI Automation call into a provider (issue crftwr/keyhac#171), set on the
 #: shared client.  Every element read runs on the main thread, which also
 #: services the keyboard hook, and a read into an application that has
 #: stopped pumping used to wait for as long as it stayed stopped - 23 s,
@@ -596,13 +596,13 @@ _mta_cookie = None
 
 
 def _keep_the_mta() -> None:
-    """Keep the process-wide MTA alive, once (issue #173, PR #174).
+    """Keep the process-wide MTA alive, once (issue crftwr/keyhac#173, PR crftwr/keyhac#174).
 
     Every thread that reads elements now does it on its own - an action's
     run(), the MCP server's, start_action's - and none of them initialises
     COM. A thread that has not is in the *implicit* MTA, the apartment the
-    chooser's walks were measured in (#126), but only while some MTA exists;
-    the Windows pass on #174 found these threads reporting
+    chooser's walks were measured in (crftwr/keyhac#126), but only while some MTA exists;
+    the Windows pass on crftwr/keyhac#174 found these threads reporting
     CO_E_NOTINITIALIZED, no apartment at all. CoIncrementMTAUsage is the API
     for exactly that: it keeps the MTA alive without a thread of its own, so
     every uninitialised thread lands in it rather than each kind of worker
@@ -734,7 +734,7 @@ class UIElement:
 
     def process_id(self) -> int | None:
         """The process this element belongs to. `UI.node` uses it to keep
-        Keyhac's own windows out of the element API (issue #173)."""
+        Keyhac's own windows out of the element API (issue crftwr/keyhac#173)."""
         return self.get_attribute_value("ProcessId")
 
     def __init__(self, ptr, native_hwnd=None):
@@ -919,8 +919,8 @@ class UIElement:
         # A cut list is recorded on the element as the cap it hit, and
         # get_ui_tree marks the node truncated from it. Without that, a
         # search past the 2000th sibling read as a plain "no match" - which
-        # since #151 is a claim the element is absent - and no max_* argument
-        # could have told the caller otherwise (PR #167 Windows pass).
+        # since crftwr/keyhac#151 is a claim the element is absent - and no max_* argument
+        # could have told the caller otherwise (PR crftwr/keyhac#167 Windows pass).
         self._children_capped = None
         walker = _control_view_walker()
         if walker is None or not self._ptr:
@@ -942,7 +942,7 @@ class UIElement:
 
     def is_offscreen(self) -> bool:
         """UIA's IsOffscreen - True for a control scrolled out of view or
-        otherwise not on the screen. The controls source skips these (#122)."""
+        otherwise not on the screen. The controls source skips these (crftwr/keyhac#122)."""
         try:
             return bool(self.get_attribute_value("IsOffscreen"))
         except Exception:
@@ -951,7 +951,7 @@ class UIElement:
     def same_element(self, other) -> bool | None:
         """Whether `other` is this same element, by UIA's CompareElements -
         which survives the element's name changing and tells two same-named
-        windows apart (issue #180). None when UI Automation could not say.
+        windows apart (issue crftwr/keyhac#180). None when UI Automation could not say.
 
         Use this, not `==`. Two reads of one element are two Python objects,
         so `==` - plain object identity - answers False for the same element;
@@ -1154,7 +1154,7 @@ class UIElement:
         view or an editor buffer offers - then the Value pattern, which
         covers fields and combo boxes that have no Text pattern.
         """
-        # Text pattern first, not Value (issue #166). Chromium truncates
+        # Text pattern first, not Value (issue crftwr/keyhac#166). Chromium truncates
         # ValuePattern.Value at 10,000 characters while the document range of
         # the same element holds all of it - measured in Edge: a <textarea>
         # of 3,000 log lines reads 10,000 by Value, 181,416 by DocumentRange.
@@ -1162,7 +1162,7 @@ class UIElement:
         # document range still falls through to Value, for providers that
         # implement the pattern and leave it blank.
         # A Text pattern call cut short raises out of here, so Value is not
-        # asked as well: one time limit, not two (508 ms measured on PR #172
+        # asked as well: one time limit, not two (508 ms measured on PR crftwr/keyhac#172
         # when both were).
         text = self._document_text()
         if text:
@@ -1170,7 +1170,7 @@ class UIElement:
         value = self.get_attribute_value("Value")
         if isinstance(value, str) and len(value) >= MSAA_VALUE_CUT:
             # A native EDIT has no Text pattern, and its Value comes through
-            # the MSAA proxy cut at 4,096 characters (issue #169): a 33,600-
+            # the MSAA proxy cut at 4,096 characters (issue crftwr/keyhac#169): a 33,600-
             # character WinForms TextBox read as its first 4,096. Only a Value
             # at the limit asks the window, so every shorter read - and its
             # line endings, which differ between EDIT and RichEdit - stays
@@ -1191,7 +1191,7 @@ class UIElement:
 
         **A password field is refused here, explicitly.** WM_GETTEXT returns
         a WinForms password TextBox's plaintext to another process (measured
-        on PR #170: the system's guard does not cover the superclassed
+        on PR crftwr/keyhac#170: the system's guard does not cover the superclassed
         "WindowsForms10.EDIT" class), so nothing upstream may be relied on to
         keep one away - neither the Value gate, which a password field only
         misses because its Value is empty, nor the system. Both signals are
@@ -1567,7 +1567,7 @@ class UIElement:
         ElementFromPoint's slot (7) comes from the same header ordering that
         ElementFromHandle (6) and GetFocusedElement (8), both verified, sit in.
         """
-        # Keyhac's own windows do not exist to the element API (issue #173).
+        # Keyhac's own windows do not exist to the element API (issue crftwr/keyhac#173).
         if UIElement.own_window_at_point(x, y):
             return None
         automation = get_automation()
@@ -1587,7 +1587,7 @@ class UIElement:
 
         WindowFromPoint and GetWindowThreadProcessId, which message no
         window - safe from any thread. A click's hit test asks this first: a
-        point under one of our windows is covered (issue #173).
+        point under one of our windows is covered (issue crftwr/keyhac#173).
         """
         hwnd = user32.WindowFromPoint(wintypes.POINT(int(x), int(y)))
         if not hwnd:
