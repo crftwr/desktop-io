@@ -9,3 +9,5 @@ Start from `desktop_io.runtime.Runtime`, with the platform objects
 that wants the library's log lines under its own name calls
 `desktop_io.log.set_root` before importing anything else from here.
 """
+
+__version__ = "0.1.0.dev0"
