@@ -485,6 +485,26 @@ def _why_not(blocks) -> str:
     return " - " + "; ".join(notes) if notes else ""
 
 
+def _menu_level(node):
+    """The items one level below `node` in a menu tree: the bar's menus, or a
+    menu's own items.
+
+    Only that level. Matching each name of a path anywhere below took the
+    first item of that name in the whole bar, and the Apple menu's Recent
+    Items lists applications - so "Safari > Quit Safari" found the recent
+    "Safari" there, which has no "Quit Safari" under it, and timed out while
+    "File > Close Window" worked. The nameless AXMenu that holds a menu's items
+    is looked through.
+
+    lazydocs: ignore
+    """
+    for child in node.children:
+        if child.name is None and child.children:
+            yield from child.children
+        else:
+            yield child
+
+
 class UI:
     """The action-facing view of the desktop.  Reached as `keymap.ui`."""
 
@@ -992,6 +1012,14 @@ class UI:
 
             focused = self.focused()
             element = getattr(focused, "element", None)
+            if element is None:
+                # Nothing in the front application holds the keyboard focus -
+                # Safari with a page in front, whose web area takes none until
+                # it is clicked. The menu bar hangs off the application, so the
+                # focus as key tables see it (its window, or the application
+                # element) reaches it just as well.
+                focus = self._keymap._focus_provider.get_focus()
+                element = getattr(focus, "element", None)
             bar = getattr(element, "menu_bar", lambda: None)() if element else None
             if bar is None:
                 raise ValueError(
@@ -999,7 +1027,7 @@ class UI:
                     "a command lives in the window, so find and click it")
             node = get_ui_tree(bar, max_depth=2 * len(path) + 2)
             for name in path:
-                node = next((child for child in node.walk()
+                node = next((child for child in _menu_level(node)
                              if match_pattern(child.name, name)), None)
                 if node is None:
                     return None
