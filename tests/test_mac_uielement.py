@@ -395,3 +395,64 @@ def test_the_window_api_reads_a_timeout_as_no_value(monkeypatch):
     assert window.is_minimized() is False
     with pytest.raises(Unresponsive):
         window.element.get_attribute_value("AXTitle")
+
+
+class _App:
+    def __init__(self, pid):
+        self.pid = pid
+
+    def processIdentifier(self):
+        return self.pid
+
+
+def _point_under(monkeypatch, layer, owner, front_pid, found_role="AXMenuBarItem"):
+    """Puts a window of `layer` owned by `owner` under every point, and records
+    what an element-at-position hit test is asked of."""
+    import os
+    from desktop_io.platform.mac import uielement as m
+
+    me = os.getpid()
+    info = {"kCGWindowBounds": {"X": 0, "Y": 0, "Width": 2000, "Height": 2000},
+            "kCGWindowAlpha": 1, "kCGWindowLayer": layer,
+            "kCGWindowOwnerPID": me if owner == "me" else me + 1}
+    monkeypatch.setattr(m.Quartz, "CGWindowListCopyWindowInfo", lambda *a: [info])
+    workspace = type("W", (), {"frontmostApplication": lambda self: _App(
+        me if front_pid == "me" else me + 2)})()
+    monkeypatch.setattr(m, "NSWorkspace", type("NSW", (), {
+        "sharedWorkspace": staticmethod(lambda: workspace)}))
+    asked = []
+    monkeypatch.setattr(m.AS, "AXUIElementCreateSystemWide", lambda: "system")
+    monkeypatch.setattr(m.AS, "AXUIElementCreateApplication", lambda pid: ("app", pid))
+    monkeypatch.setattr(m.AS, "AXUIElementCopyElementAtPosition",
+                        lambda target, x, y, out: (asked.append(target), (0, "el"))[1])
+    monkeypatch.setattr(m.UIElement, "role", lambda self: found_role)
+    return m.UIElement, asked
+
+
+def test_a_point_on_our_own_window_is_not_hit_tested(monkeypatch):
+    cls, asked = _point_under(monkeypatch, layer=0, owner="me", front_pid="other")
+    assert cls.element_at_point(10, 10) is None and asked == []
+
+
+def test_a_point_on_another_apps_window_is_hit_tested_system_wide(monkeypatch):
+    cls, asked = _point_under(monkeypatch, layer=0, owner="other", front_pid="other")
+    assert cls.element_at_point(10, 10) is not None and asked == ["system"]
+
+
+def test_a_point_in_the_menu_bar_asks_only_the_front_application(monkeypatch):
+    # Our own status item is not in the window list: over it the bar is all
+    # there is, and a system-wide hit test there is answered by our process.
+    cls, asked = _point_under(monkeypatch, layer=24, owner="other", front_pid="other")
+    assert cls.element_at_point(10, 10) is not None
+    assert asked and asked[0][0] == "app" and "system" not in asked
+
+
+def test_a_point_in_the_menu_bar_while_we_are_in_front_is_not_hit_tested(monkeypatch):
+    cls, asked = _point_under(monkeypatch, layer=24, owner="other", front_pid="me")
+    assert cls.element_at_point(10, 10) is None and asked == []
+
+
+def test_a_point_on_a_status_item_finds_nothing_rather_than_the_bar(monkeypatch):
+    cls, asked = _point_under(monkeypatch, layer=24, owner="other", front_pid="other",
+                              found_role="AXMenuBar")
+    assert cls.element_at_point(10, 10) is None
