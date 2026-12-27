@@ -1053,11 +1053,34 @@ class UIElement:
         # Answered by whichever application owns the point - so with one of
         # Keyhac's own windows there (a balloon, the chooser) it would be AX
         # into our own process (issue crftwr/keyhac#173). Asked of the window server first.
-        if UIElement.own_window_at_point(x, y):
+        front = UIElement._window_at_point(x, y)
+        if front is not None and int(front.get("kCGWindowOwnerPID", 0)) == os.getpid():
             return None
-        err, element = _ax(AS.AXUIElementCopyElementAtPosition, 
+        if front is not None and front.get("kCGWindowLayer") == Quartz.kCGMainMenuWindowLevel:
+            return UIElement._menu_bar_element_at(x, y)
+        err, element = _ax(AS.AXUIElementCopyElementAtPosition,
             AS.AXUIElementCreateSystemWide(), x, y, None)
         return UIElement(element) if err == 0 and element else None
+
+    @staticmethod
+    def _menu_bar_element_at(x: float, y: float) -> "UIElement | None":
+        """The front application's menu bar item under a point in the bar.
+
+        A status item's window is not in the window server's list (macOS 26),
+        so over our own status item the bar is all it shows, and a system-wide
+        hit test there is answered by our own process, off the main thread -
+        a crash (issue crftwr/keyhac#173). Only the front application is
+        asked; when that is us, nothing is. Over a status item it finds only
+        its bar, which is not what is there, so that is nothing too."""
+        app = NSWorkspace.sharedWorkspace().frontmostApplication()
+        if app is None or app.processIdentifier() == os.getpid():
+            return None
+        err, element = _ax(AS.AXUIElementCopyElementAtPosition,
+            AS.AXUIElementCreateApplication(app.processIdentifier()), x, y, None)
+        if err != 0 or not element:
+            return None
+        found = UIElement(element)
+        return None if found.role() == "AXMenuBar" else found
 
     @staticmethod
     def own_window_at_point(x: float, y: float) -> bool:
@@ -1069,6 +1092,12 @@ class UIElement:
         under one of our windows is covered, and our windows do not exist to
         the element API (issue crftwr/keyhac#173).
         """
+        front = UIElement._window_at_point(x, y)
+        return front is not None and int(front.get("kCGWindowOwnerPID", 0)) == os.getpid()
+
+    @staticmethod
+    def _window_at_point(x: float, y: float) -> "dict | None":
+        """The window server's description of the front-most window at a point."""
         infos = Quartz.CGWindowListCopyWindowInfo(
             Quartz.kCGWindowListOptionOnScreenOnly
             | Quartz.kCGWindowListExcludeDesktopElements,
@@ -1079,8 +1108,8 @@ class UIElement:
                 continue
             if (bounds["X"] <= x < bounds["X"] + bounds["Width"]
                     and bounds["Y"] <= y < bounds["Y"] + bounds["Height"]):
-                return int(info.get("kCGWindowOwnerPID", 0)) == os.getpid()
-        return False
+                return info
+        return None
 
     @staticmethod
     def get_running_applications() -> list[tuple[str, int]]:
