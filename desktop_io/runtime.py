@@ -127,7 +127,7 @@ class Runtime:
         which reads the current input source (TIS); off the main thread, after
         the input source has changed, macOS 27 stops the whole process
         (`dispatch_assert_queue` in `TISCopyCurrentKeyboardLayoutInputSource`,
-        Yorozu, 2026-12-21). So it is taken to the event-loop thread, as
+        ExoHands, 2026-12-21). So it is taken to the event-loop thread, as
         `get_ime_status` is. A loop that does not answer in time reads None.
 
         lazydocs: ignore

@@ -3,11 +3,11 @@
 Reading and driving the desktop from Python, on macOS and Windows: the platform
 hooks, the element tree, waits, clicks, field writes, key output and `Runtime`.
 It was Keyhac's `desktop_io/` until it became a repository of its own; Keyhac
-(`../keyhac`) and Yorozu (`../yorozu`) are built on it.
+(`../keyhac`) and ExoHands (`../exohands`) are built on it.
 
 ## Rules
 
-- **It never imports `keyhac`, `puikit` or `yorozu`**, inside functions
+- **It never imports `keyhac`, `puikit` or `exohands`**, inside functions
   included. `tests/test_runtime.py` checks it, and runs the library with
   `keyhac` absent. What it needs from an application it is told
   (`desktop_io.log.set_root`, `api_marks.own_package`,
@@ -43,4 +43,4 @@ both the macOS and the Windows VM.
 `make release-status` shows what has landed. The version's one source is
 `desktop_io/__init__.py`'s `__version__`. Write the release note by hand
 (`gh release edit`), for people building on the library. After a release,
-raise the `desktop-io>=` floor in Keyhac and Yorozu when they need it.
+raise the `desktop-io>=` floor in Keyhac and ExoHands when they need it.

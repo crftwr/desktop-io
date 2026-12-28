@@ -55,4 +55,4 @@ gives the focus first, pastes, then types, and reads the field back after each.
 - **Keys and clicks to one window**, past the keyboard and the pointer, which
   may be behind others: `CGEventPostToPid` on macOS, `PostMessage` on Windows.
 
-Yorozu has both of its own.
+ExoHands has both of its own.

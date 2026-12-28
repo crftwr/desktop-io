@@ -36,7 +36,7 @@ def test_the_library_imports_nothing_of_keyhac(path):
             assert node.level == 0, "absolute imports, so that this can read them"
             names = [node.module]
         for name in names:
-            assert name.partition(".")[0] not in ("keyhac", "puikit", "yorozu"), \
+            assert name.partition(".")[0] not in ("keyhac", "puikit", "exohands"), \
                 f"line {node.lineno} imports {name}"
 
 
@@ -154,7 +154,7 @@ def test_an_action_runs_and_finishes(runtime):
     InputText("x")()
 
 
-# -- the pointer on its way to a click (crftwr/yorozu#28, items 5 and 8) --
+# -- the pointer on its way to a click (crftwr/exohands#28, items 5 and 8) --
 
 def _clicking(runtime, monkeypatch, at=lambda point: True):
     monkeypatch.setattr(act, "_rect_of", lambda element: (100, 200, 40, 20))
