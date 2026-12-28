@@ -11,6 +11,9 @@ Keyhac, and can be used without it.
 Its history comes from Keyhac's: a number such as `crftwr/keyhac#387` in a
 commit message or a comment is a Keyhac pull request.
 
+[docs/architecture.md](docs/architecture.md) shows its parts, and what each of
+them reads and does.
+
 ## Development
 
 ```
