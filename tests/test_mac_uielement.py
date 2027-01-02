@@ -456,3 +456,48 @@ def test_a_point_on_a_status_item_finds_nothing_rather_than_the_bar(monkeypatch)
     cls, asked = _point_under(monkeypatch, layer=24, owner="other", front_pid="other",
                               found_role="AXMenuBar")
     assert cls.element_at_point(10, 10) is None
+
+
+def _retains(address):
+    import ctypes
+    lib = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+    lib.CFGetRetainCount.argtypes, lib.CFGetRetainCount.restype = [ctypes.c_void_p], ctypes.c_long
+    return lib.CFGetRetainCount(address)
+
+
+@pytest.mark.parametrize("parameterized", [False, True])
+def test_text_that_was_read_is_freed(monkeypatch, parameterized):
+    """PyObjC's own call left every string that it returned behind."""
+    import gc
+
+    import objc
+    from Foundation import NSMutableString
+    from desktop_io.platform.mac import uielement as ue
+
+    text = NSMutableString.stringWithString_("The title of a window, long enough")
+    text = text.nsstring() if isinstance(text, str) else text
+    address = objc.pyobjc_id(text)
+    before = _retains(address)
+
+    class Lib:
+        CFRelease = ue._lib.CFRelease
+
+        @staticmethod
+        def copy(*args):
+            text.retain()            # a Copy call hands over a reference of its own
+            args[-1]._obj.value = address
+            return 0
+
+        AXUIElementCopyAttributeValue = copy
+        AXUIElementCopyParameterizedAttributeValue = copy
+
+    monkeypatch.setattr(ue, "_lib", Lib)
+    element = ue.UIElement(ue.AS.AXUIElementCreateSystemWide())
+    with objc.autorelease_pool():
+        for _ in range(10):
+            got = (element.get_parameterized_attribute_value("AXStringForRange", "range", (0, 9))
+                   if parameterized else element.get_attribute_value("AXTitle"))
+            assert got == "The title of a window, long enough"
+        del got
+        gc.collect()
+    assert _retains(address) == before

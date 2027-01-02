@@ -1,14 +1,16 @@
 """UIElement - macOS Accessibility automation for configs (port of
 keyhac-mac's KeyhacCore_UIElement, in PyObjC). Exposed as Focus.native."""
 
+import ctypes
 import functools
 import glob
 import os
 
 import ApplicationServices as AS
+import objc
 import Quartz
 from AppKit import NSRunningApplication, NSWorkspace
-from Foundation import NSArray, NSDictionary
+from Foundation import NSArray, NSDictionary, NSString
 
 from desktop_io.uitree import (
     Unresponsive, _first_name, _refuse_if_budget_spent, _spend_budget)
@@ -52,6 +54,66 @@ def _ax(call, *args):
             f"{AX_MESSAGING_TIMEOUT * 1000:.0f} ms - it is busy or hung")
     return result
 
+
+# PyObjC never frees a string that a Copy call hands over: it gives the reference
+# back only when the value became one of its own proxies, and a string becomes a
+# str. So its AXUIElementCopyAttributeValue and ...CopyParameterizedAttributeValue
+# left every text they read behind, 4 KB for 4,000 characters, until the process
+# ended (measured 2027-01-02, PyObjC 11.1 to 13.1, macOS 27.2). Arrays, elements,
+# AXValues and the batched AXUIElementCopyMultipleAttributeValues are freed.
+# Called through ctypes and released here, nothing is left, and the answers and
+# error codes are the same. Not an extra CFRelease after PyObjC's call: that would
+# free too much once PyObjC does it.
+_lib = ctypes.CDLL("/System/Library/Frameworks/ApplicationServices.framework"
+                   "/ApplicationServices")
+_lib.AXUIElementCopyAttributeValue.argtypes = [
+    ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+_lib.AXUIElementCopyAttributeValue.restype = ctypes.c_int32
+_lib.AXUIElementCopyParameterizedAttributeValue.argtypes = [
+    ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+_lib.AXUIElementCopyParameterizedAttributeValue.restype = ctypes.c_int32
+_lib.CFRelease.argtypes = [ctypes.c_void_p]
+_lib.CFRelease.restype = None
+
+
+@functools.lru_cache(maxsize=256)
+def _name(name: str):
+    """An attribute's name as the system takes it. Kept: its address is used."""
+    return NSString.stringWithString_(name).nsstring()
+
+
+def _taken(err, out) -> tuple:
+    """`(err, value)` of a Copy call, which leaves the value to us to release."""
+    if not out.value:
+        return err, None
+    try:
+        return err, objc.objc_object(c_void_p=out.value)
+    finally:
+        _lib.CFRelease(out.value)
+
+
+def _copy_attribute(element, name) -> tuple:
+    """AXUIElementCopyAttributeValue: `(err, value)`, as PyObjC returns it."""
+    key, out = _name(name), ctypes.c_void_p()
+    return _taken(_lib.AXUIElementCopyAttributeValue(
+        objc.pyobjc_id(element), objc.pyobjc_id(key), ctypes.byref(out)), out)
+
+
+def _copy_parameterized(element, name, parameter) -> tuple:
+    """AXUIElementCopyParameterizedAttributeValue, the same way.
+
+    Text is asked for by a range, which is an object of the system's. A plain
+    number or string has no address to give, so it goes through PyObjC: what is
+    asked for by those (AXLineForIndex, AXRangeForLine) is not text.
+    """
+    if not isinstance(parameter, objc.objc_object):
+        return AS.AXUIElementCopyParameterizedAttributeValue(element, name, parameter, None)
+    key, out = _name(name), ctypes.c_void_p()
+    return _taken(_lib.AXUIElementCopyParameterizedAttributeValue(
+        objc.pyobjc_id(element), objc.pyobjc_id(key), objc.pyobjc_id(parameter),
+        ctypes.byref(out)), out)
+
+
 _AX_TYPES = {
     "point": AS.kAXValueCGPointType, "size": AS.kAXValueCGSizeType,
     "rect": AS.kAXValueCGRectType, "range": AS.kAXValueCFRangeType,
@@ -78,8 +140,7 @@ def _ax_get(element, attribute):
     not the other way round.
     """
     try:
-        err, value = _ax(AS.AXUIElementCopyAttributeValue, element, attribute,
-                         None)
+        err, value = _ax(_copy_attribute, element, attribute)
     except Unresponsive:
         raise
     except Exception:
@@ -336,7 +397,7 @@ class UIElement:
         return [str(n) for n in names] if err == 0 and names else []
 
     def get_attribute_value(self, name: str):
-        err, value = _ax(AS.AXUIElementCopyAttributeValue, self._ref, name, None)
+        err, value = _ax(_copy_attribute, self._ref, name)
         return _from_ax(value) if err == 0 else None
 
     def get_attribute_values(self, names: list[str]) -> dict:
@@ -462,8 +523,8 @@ class UIElement:
         offset into a line number, AXRangeForLine turns that back into a range,
         AXStringForRange turns a range into text.
         """
-        err, out = _ax(AS.AXUIElementCopyParameterizedAttributeValue, 
-            self._ref, name, _to_ax(type_name, value), None)
+        err, out = _ax(_copy_parameterized,
+            self._ref, name, _to_ax(type_name, value))
         return _from_ax(out) if err == 0 else None
 
     # -- text layer ---------------------------------------------------------
